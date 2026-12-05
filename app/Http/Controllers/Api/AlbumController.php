@@ -34,10 +34,11 @@ class AlbumController extends AdminController
 
         $this->params['artist_id']           = $artistID;
 
-        // dd($request->all());
+        // dd($this->params);
 
 
         $albums                 = $this->model->listItemsAPI($this->params,['task' => "admin-list-items"]);
+        // dd($albums->toArray());
         $albumsStatusCount     = $this->model->countItems($this->params,['task' => "admin-count-items-group-by-status"]);
 
         return response()->json([
@@ -58,6 +59,12 @@ class AlbumController extends AdminController
             return response()->json(['message' => 'Không tìm thấy album'], 404);
         }
 
+        // Thông tin nghệ sĩ của album
+        $artist = DB::table('artist')
+                    ->where('id', $album->artist_id)
+                    ->first();
+
+
         $tracks = DB::table('tracks')
                     ->where('album_id', $album->id)
                     ->where('status', 'active')
@@ -73,6 +80,7 @@ class AlbumController extends AdminController
             'data' => [
                 'id'    => $album->id,
                 'name'  => $album->name,
+                'artist'=> $artist,
                 'thumb' => $album->thumb ? asset('images/album/' . $album->thumb) : null,
                 'tracks'=> $tracks
             ],
