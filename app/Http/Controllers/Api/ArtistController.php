@@ -85,4 +85,53 @@ class ArtistController extends AdminController
             ],
         ]);
     }
+
+    public function status(Request $request)
+    {
+        // dd("status");
+        // Xóa sạch các cache liên quan đến controller này khi có thay đổi dữ liệu
+        $this->clearCache();
+
+        $params['currentStatus']    = $request->status;
+        $params['id']               = $request->id;
+
+        // dd("params:",$params);
+
+        $status = $request->status == 'active' ? 'inactive' : 'active';
+
+        $returnModified                 = $this->model->saveItem($params,['task' => 'change-status']);
+
+        $userIcon   = config('zvn.template.font_awesome.user');
+        $clockIcon  = config('zvn.template.font_awesome.clock');
+
+        $returnModified['modified_by']  = $userIcon.' '.$returnModified['modified_by'];
+        $returnModified['modified']     = $clockIcon.' '.$returnModified['modified'];
+
+        //Class của bootstrap và class khi status thay đổi trạng thái sẽ được quyết định tại đây
+        $infomationStatus           =   config('zvn.template.status')[$status];
+        $infomationStatus['class']  =   'btn btn-round status-ajax '. $infomationStatus['class'];
+
+        $link = route($this->controllerName . '/status',['status'=>$status, 'id'=>$request->id]);
+
+        return response()->json([
+            'status'        =>  $status,
+            'statusInfo'    =>  $infomationStatus,
+            'link'          =>  $link,
+            'modified'      =>  $returnModified['modified'],
+            'modified_by'   =>  $returnModified['modified_by'],
+        ]);
+
+    }
+
+    public function delete(Request $request)
+    {
+        // Xóa sạch các cache liên quan đến controller này khi có thay đổi dữ liệu
+       $this->clearCache();
+        $params['id']               = $request->id;
+        $this->model->deleteItem($params,['task' => 'delete-item']);
+        // return redirect()->route($this->controllerName)->with('zvn_notily','Phần tử ID = ' .$params['id'] .' đã được xóa!');
+        return response()->json([
+            'zvn_notily'        =>  'Phần tử ID = ' .$params['id'] .' đã được xóa!',
+        ]);
+    }
 }
